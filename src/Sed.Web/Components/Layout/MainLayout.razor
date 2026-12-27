@@ -7,6 +7,14 @@
 
     <main>
         <div class="top-row px-4">
+            <AuthorizeView>
+                <Authorized>
+                    <span class="me-3">@context.User.Identity?.Name</span>
+                    <!--data-enhance-nav="false" Blazor must follow the link fully. Without this, she is trying 
+                    to handle this link as if it were an internal page, but this is the address of the server-->
+                    <a href="/MicrosoftIdentity/Account/SignOut" data-enhance-nav="false">Enter</a>
+                </Authorized>
+            </AuthorizeView>
             <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
         </div>
 
