@@ -5,6 +5,9 @@ using Microsoft.Identity.Web.UI;
 
 using Sed.Web.Components;
 
+using Microsoft.EntityFrameworkCore;
+using Sed.Infrastructure.Persistence;
+
 // The order of the lines metters^ headers first, then UseAuH then UseAuZ
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,7 +19,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor |
         ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
-    options.KnownNetworks.Clear();
+    options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
 });
 
@@ -34,7 +37,15 @@ builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
+builder.Services.AddDbContext<SedDbContext>(options =>
+	options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+
 var app = builder.Build();
+
+using(var scope = app.Services.CreateScope())
+{
+   scope.ServiceProvider.GetRequiredService<SedDbContext>().Database.Migrate();
+}
 
 app.UseForwardedHeaders(); // First in pipeline
 
