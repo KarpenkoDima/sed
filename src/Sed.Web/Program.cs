@@ -7,6 +7,8 @@ using Sed.Web.Components;
 
 using Microsoft.EntityFrameworkCore;
 using Sed.Infrastructure.Persistence;
+using Sed.Infrastructure.Storage;
+using Sed.Application.Storage;
 
 // The order of the lines metters^ headers first, then UseAuH then UseAuZ
 
@@ -39,6 +41,10 @@ builder.Services.AddRazorComponents()
 
 builder.Services.AddDbContext<SedDbContext>(options =>
 	options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+
+builder.Services.AddSingleton<IFileStorage>(_ => new LocalFileStorage(builder.Configuration["Storage:LocalPath"] 
+			?? "/tmp/sed-files"));
+
 
 var app = builder.Build();
 
